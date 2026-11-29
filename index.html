@@ -477,6 +477,14 @@ footer .sign { font-family: var(--f-hand); font-size: 1.7rem; color: var(--on-he
 .wish-card .wish-text { font-family: var(--f-hand); font-size: 1.65rem; line-height: 1.25; margin: 0 0 14px; }
 .wish-card .wish-sign { font-size: .85rem; opacity: .8; margin: 0; }
 .wish-close { position: absolute; top: 10px; right: 12px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); color: #F4ECE5; font-size: 1.2rem; cursor: pointer; }
+.notice { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px)); background: rgba(10,7,5,.72); backdrop-filter: blur(4px); opacity: 0; transition: opacity .35s ease; }
+.notice.show { opacity: 1; }
+.notice-box { position: relative; width: min(520px, 100%, calc((100dvh - 40px) * 1199 / 1312)); transform: scale(.9) translateY(12px); transition: transform .45s cubic-bezier(.2,1.3,.4,1); }
+.notice.show .notice-box { transform: none; }
+.notice-box img { display: block; width: 100%; height: auto; border-radius: 18px; border: 2px solid #E8C36A; box-shadow: 0 24px 70px rgba(0,0,0,.7); }
+.notice-x { position: absolute; top: -12px; right: -12px; width: 42px; height: 42px; border-radius: 50%; border: 2px solid #E8C36A; background: #B3202A; color: #fff; font-size: 1.3rem; line-height: 1; cursor: pointer; display: grid; place-items: center; box-shadow: 0 6px 16px rgba(0,0,0,.5); }
+.notice-x:hover { transform: scale(1.08); }
+@media (max-width: 560px) { .notice-x { top: 8px; right: 8px; } }
 .dock.show { opacity: 1; transform: none; pointer-events: auto; }
 .dock-top { width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--chili); color: #1C0F05; display: grid; place-items: center; cursor: pointer; box-shadow: 0 10px 24px rgba(0,0,0,.45); transition: transform .15s ease; }
 .dock-top:hover { transform: translateY(-3px); }
@@ -971,6 +979,12 @@ footer .sign { font-family: var(--f-hand); font-size: 1.7rem; color: var(--on-he
 </script>
 <button type="button" class="music hint" id="music" aria-pressed="false" aria-label="Weihnachtsmusik an oder aus" title="Weihnachtsmusik an oder aus"><svg class="note" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 18.5a3 3 0 1 1-2-2.83V5.2l12-2.7v12a3 3 0 1 1-2-2.83V7.1l-8 1.8v9.6z"/></svg><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span>Musik</span></button>
 <div class="santa-layer" id="santaLayer" aria-hidden="true"></div>
+<div class="notice" id="notice" role="dialog" aria-modal="true" aria-label="Öffnungszeiten an Weihnachten und Neujahr" hidden>
+  <div class="notice-box">
+    <button type="button" class="notice-x" aria-label="Schließen">✕</button>
+    <img src="img/feiertage-oeffnungszeiten.webp" width="1199" height="1312" alt="Öffnungszeiten an Weihnachten und Neujahr: 24. bis 25.12. geschlossen, 31.12. 11:30 bis 22:00 Uhr, 01.01.2027 14:00 bis 23:00 Uhr. Frohe Weihnachten und ein glückliches neues Jahr 2027!">
+  </div>
+</div>
 <div class="dock" id="dock">
   <button type="button" class="dock-btn dock-menu" id="dockSpeise">Speisekarte</button>
   <a class="dock-btn dock-book" href="#reservieren">Tisch reservieren</a>
@@ -1227,7 +1241,7 @@ window.VBXmas = (function () {
     return WISH[l][b.pop()];
   }
   var flying = false, gifts = 0;
-  function busy() { return document.hidden || document.querySelector('#lightbox:not([hidden]), #book:not([hidden]), .wish'); }
+  function busy() { return document.hidden || document.querySelector('#lightbox:not([hidden]), #book:not([hidden]), .wish, #notice'); }
   function fly() {
     if (flying || gifts > 0 || busy()) return schedule(20000);
     flying = true;
@@ -1356,6 +1370,25 @@ window.VBXmas = (function () {
   function schedule(ms) { clearTimeout(timer); timer = setTimeout(fly, ms || (60000 + Math.random() * 60000)); }
   window.VBSanta = { fly: fly };
   schedule(15000 + Math.random() * 10000);
+})();
+</script>
+<script>
+/* Hinweis Feiertags-Öffnungszeiten: erscheint beim Öffnen der Seite (einmal pro Besuch) bis einschließlich 01.01.2027. */
+(function () {
+  var n = document.getElementById('notice'); if (!n) return;
+  if (Date.now() >= new Date('2027-01-02T00:00:00+01:00').getTime()) { n.remove(); return; }
+  try { if (sessionStorage.getItem('vb-notice-xmas26')) { n.remove(); return; } } catch (e) {}
+  var x = n.querySelector('.notice-x'), prev = document.body.style.overflow;
+  function close() {
+    n.classList.remove('show'); document.body.style.overflow = prev; document.removeEventListener('keydown', esc);
+    try { sessionStorage.setItem('vb-notice-xmas26', '1'); } catch (e) {}
+    setTimeout(function () { n.remove(); }, 350);
+  }
+  function esc(e) { if (e.key === 'Escape') close(); }
+  n.addEventListener('click', function (e) { if (!e.target.closest('.notice-box img')) close(); });
+  document.addEventListener('keydown', esc);
+  n.hidden = false; document.body.style.overflow = 'hidden';
+  requestAnimationFrame(function () { requestAnimationFrame(function () { n.classList.add('show'); x.focus({ preventScroll: true }); }); });
 })();
 </script>
 </body>
