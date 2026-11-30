@@ -463,7 +463,8 @@ footer .sign { font-family: var(--f-hand); font-size: 1.7rem; color: var(--on-he
 .notice-x { position: absolute; top: -12px; right: -12px; width: 42px; height: 42px; border-radius: 50%; border: 2px solid #E8C36A; background: #B3202A; color: #fff; font-size: 1.3rem; line-height: 1; cursor: pointer; display: grid; place-items: center; box-shadow: 0 6px 16px rgba(0,0,0,.5); }
 .notice-x:hover { transform: scale(1.08); }
 @media (max-width: 560px) { .notice-x { top: 8px; right: 8px; } }
-.hero.has-xh { justify-content: flex-start; padding-top: clamp(28px, 5vh, 56px); }
+.hero.has-xh { justify-content: center; padding-top: clamp(28px, 5vh, 56px); }
+@media (min-width: 1400px) { .hero.has-xh > .wrap { max-width: none; padding-left: max(5vw, calc((50vw - 560px) / 2)); } .hero.has-xh .xmas-hours { max-width: 560px; } .hero.has-xh .xmas-hours li { font-size: 1.4rem; } .hero.has-xh .xh-head h2 { font-size: 2.3rem; } .hero.has-xh .xh-head img { width: 64px; } }
 .xmas-hours { position: relative; isolation: isolate; overflow: hidden; max-width: 500px; margin-top: clamp(20px, 3.5vh, 40px); padding: 18px 34px 84px; border-radius: 22px; border: 1.5px solid rgba(232,195,106,.7); background: radial-gradient(4px 4px at 82% 46%, rgba(255,190,90,.9), transparent), radial-gradient(10px 10px at 90% 62%, rgba(255,170,60,.55), transparent), radial-gradient(7px 7px at 8% 58%, rgba(255,200,110,.6), transparent), radial-gradient(14px 14px at 93% 30%, rgba(255,160,60,.35), transparent), radial-gradient(120% 90% at 50% 40%, #351005 0%, #2B0B03 60%, #1E0702 100%); box-shadow: 0 0 34px rgba(246,150,50,.35), 0 22px 50px rgba(0,0,0,.55); color: #F4ECE5; animation: rise .9s cubic-bezier(.2,.7,.2,1) 1.3s both; }
 .xh-deco { position: absolute; z-index: -1; pointer-events: none; height: auto; }
 .xh-tl { left: 0; top: 0; width: 30%; }
